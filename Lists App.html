@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizational-Lists</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:#D4BCC8;
+        font-family: 'Inter', sans-serif;
+        color: #17191D;
+        padding: 1.5rem 1rem 0px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 800px;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 28px;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      header h1 {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 2.1rem;
+        margin: 0;
+      }
+
+      header p {
+        margin: 4px 0 0;
+        color: #17191D;
+        font-size: 0.92rem;
+      }
+
+      #add-btn {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 0.95rem;
+        background: #17191D;
+        color: #D4BCC8;
+        border: none;
+        padding: 12px 22px;
+        border-radius: 100px;
+        cursor: pointer;
+      }
+      #add-btn:hover { transform: scale(1.05); }
+
+      /* Tabs = lists */
+      .tabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        margin-bottom: -1px;
+      }
+
+      .tab {
+        font-family: 'Inter', sans-serif;
+        font-weight: 600;
+        font-size: 0.85rem;
+        background: #172547;
+        color: #9AA5C4;
+        border: none;
+        padding: 10px 18px 12px;
+        border-radius: 10px 10px 0 0;
+        cursor: pointer;
+        white-space: nowrap;
+        position: relative;
+        top: 1px;
+      }
+
+      .tab.active {
+        background: #FAF9F6;
+        color: #17191D;
+      }
+
+      .board {
+        background: #FAF9F6;
+        color: #17191D;
+        border-radius: 0 12px 12px 12px;
+        padding: 26px 26px 10px;
+        min-height: 220px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+      }
+
+      .board.no-tabs { border-radius: 12px; }
+
+      .empty-state {
+        text-align: center;
+        color: #857F72;
+        padding: 50px 10px;
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+      .empty-state strong { color: #17191D; }
+
+      ul.todo-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      ul.todo-list li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 2px;
+        border-bottom: 1px solid #E6E1D6;
+        transition: opacity 0.35s ease, transform 0.35s ease;
+      }
+
+      ul.todo-list li:last-child { border-bottom: none; }
+
+      ul.todo-list li.removing {
+        opacity: 0;
+        transform: translateX(12px);
+      }
+
+      .check {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid #857F72;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        background: transparent;
+        padding: 0;
+      }
+
+      .check svg {
+        width: 13px;
+        height: 13px;
+        stroke: white;
+        stroke-width: 3;
+        fill: none;
+        stroke-dasharray: 20;
+        stroke-dashoffset: 20;
+      }
+
+      .check.checked {
+        background: #D4BCC8;
+        border-color: #D4BCC8;
+      }
+      .check.checked svg { stroke-dashoffset: 0; transition: stroke-dashoffset 0.25s ease; }
+
+      .todo-text {
+        flex: 1;
+        font-size: 0.98rem;
+        line-height: 1.4;
+        transition: color 0.25s ease;
+      }
+
+      li.done .todo-text {
+        color: #D4BCC8;
+        font-style: italic;
+      }
+
+      .delete-btn {
+        flex: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: none;
+        background: transparent;
+        color: #857F72;
+        font-size: 0.95rem;
+        line-height: 1;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .delete-btn:hover {
+        background: #FBE4E4;
+        color: #BC4749;
+      }
+
+      .list-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 14px;
+        color: #857F72;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.75rem;
+      }
+
+      .list-name-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .delete-list-btn {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.72rem;
+        background: transparent;
+        border: 1px solid #E6DDC9;
+        color: #857F72;
+        padding: 4px 9px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      .delete-list-btn:hover {
+        background: #FBE4E4;
+        color: #BC4749;
+        border-color: #F3C6C6;
+      }
+
+      /* Modal */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 14, 30, 0.6);
+        backdrop-filter: blur(3px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 10;
+      }
+      .overlay.open { display: flex; }
+
+      .modal {
+        background: #FAF9F6;
+        color: #17191D;
+        width: 100%;
+        max-width: 400px;
+        border-radius: 14px;
+        padding: 26px 26px 22px;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+      }
+
+      .modal h2 {
+        font-family: 'Bebas Neue', sans-serif;
+        margin: 0 0 18px;
+        font-size: 1.3rem;
+      }
+
+      .field { margin-bottom: 16px; }
+
+      .field label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #857F72;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 6px;
+      }
+
+      select, input[type="text"], textarea {
+        width: 100%;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1.5px solid #D4BCC8;
+        background: #fff;
+        color: #17191D;
+      }
+      select:focus, input:focus, textarea:focus {
+        outline: 2px solid #D4BCC8;
+        outline-offset: 1px;
+        border-color: #D4BCC8;
+      }
+
+      textarea { resize: vertical; min-height: 80px; font-family: 'Inter', sans-serif; }
+
+      .hint {
+        font-size: 0.75rem;
+        color: #857F72;
+        margin-top: 5px;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 6px;
+      }
+
+      .btn {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 0.9rem;
+        padding: 10px 18px;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+      }
+
+      .btn-ghost {
+        background: transparent;
+        color: #857F72;
+      }
+      .btn-ghost:hover { color: #17191D; }
+
+      .btn-primary {
+        background: #D4BCC8;
+        color: #1b1400;
+      }
+      .btn-primary:hover { background: #e7c8d8; }
+
+      .btn-danger {
+        background: #D4BCC8;
+        color: #fff;
+      }
+      .btn-danger:hover { background: #A53C3E; }
+
+      .confirm-text {
+        font-size: 0.92rem;
+        color: #857F72;
+        line-height: 1.5;
+        margin: 0 0 20px;
+      }
+
+      .error-msg {
+        color: #BC4749;
+        font-size: 0.8rem;
+        margin-top: -8px;
+        margin-bottom: 14px;
+        display: none;
+      }
+      .error-msg.show { display: block; }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="app">
+      <header>
+        <div>
+          <h1>LISTS</h1>
+          <p>Organizational Lists</p>
+        </div>
+        <button id="add-btn" type="button">Add</button>
+      </header>
+
+      <div class="tabs" id="tabs"></div>
+      <div class="board" id="board"></div>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <h2>Add Lists</h2>
+        <form id="add-form">
+          <div class="field">
+            <label for="list-select">List</label>
+            <select id="list-select">
+              <option value="__new__">➕ Create new List</option>
+            </select>
+          </div>
+
+          <div class="field" id="new-list-field">
+            <label for="new-list-name">List Name</label>
+            <input type="text" id="new-list-name" placeholder="ex. To-Do" autocomplete="off">
+          </div>
+          <div class="error-msg" id="name-error">Choose a name for the list.</div>
+
+          <div class="field">
+            <label for="todo-input">List Items</label>
+            <textarea id="todo-input" placeholder="One item per line..."></textarea>
+            <div class="hint">Write each item on its own line.</div>
+          </div>
+          <div class="error-msg" id="todo-error">Write at least one item.</div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="cancel-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="overlay" id="confirm-overlay">
+      <div class="modal">
+        <h2>Delete List</h2>
+        <p id="confirm-message" class="confirm-text"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirm-accept">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const STORAGE_KEY = 'pendientes-app-data';
+
+      // ---- Estado ----
+      // lists = { "Nombre de lista": [ { text: "...", done: false }, ... ] }
+      let lists = {};
+      let activeList = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            lists = parsed.lists || {};
+            activeList = parsed.activeList || null;
+          }
+        } catch (e) {
+          console.warn('No se pudo cargar el estado guardado:', e);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ lists, activeList }));
+        } catch (e) {
+          console.warn('No se pudo guardar el estado:', e);
+        }
+      }
+
+      const tabsEl = document.getElementById('tabs');
+      const boardEl = document.getElementById('board');
+      const overlay = document.getElementById('overlay');
+      const addBtn = document.getElementById('add-btn');
+      const cancelBtn = document.getElementById('cancel-btn');
+      const form = document.getElementById('add-form');
+      const listSelect = document.getElementById('list-select');
+      const newListField = document.getElementById('new-list-field');
+      const newListInput = document.getElementById('new-list-name');
+      const todoInput = document.getElementById('todo-input');
+      const nameError = document.getElementById('name-error');
+      const todoError = document.getElementById('todo-error');
+
+      const confirmOverlay = document.getElementById('confirm-overlay');
+      const confirmMessage = document.getElementById('confirm-message');
+      const confirmCancel = document.getElementById('confirm-cancel');
+      const confirmAccept = document.getElementById('confirm-accept');
+      let confirmResolve = null;
+
+      function showConfirm(message) {
+        confirmMessage.textContent = message;
+        confirmOverlay.classList.add('open');
+        return new Promise(resolve => { confirmResolve = resolve; });
+      }
+
+      function resolveConfirm(result) {
+        confirmOverlay.classList.remove('open');
+        if (confirmResolve) {
+          confirmResolve(result);
+          confirmResolve = null;
+        }
+      }
+
+      confirmCancel.addEventListener('click', () => resolveConfirm(false));
+      confirmAccept.addEventListener('click', () => resolveConfirm(true));
+      confirmOverlay.addEventListener('click', (e) => { if (e.target === confirmOverlay) resolveConfirm(false); });
+
+      function openModal() {
+        populateListSelect();
+        toggleNewListField();
+        nameError.classList.remove('show');
+        todoError.classList.remove('show');
+        todoInput.value = '';
+        newListInput.value = '';
+        overlay.classList.add('open');
+        (listSelect.value === '__new__' ? newListInput : todoInput).focus();
+      }
+
+      function closeModal() {
+        overlay.classList.remove('open');
+      }
+
+      function populateListSelect() {
+        const names = Object.keys(lists);
+        listSelect.innerHTML = '<option value="__new__">➕ Create new List</option>' +
+          names.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join('');
+        // preselect the currently active list if it exists, otherwise "new"
+        listSelect.value = activeList && names.includes(activeList) ? activeList : '__new__';
+      }
+
+      function toggleNewListField() {
+        newListField.style.display = listSelect.value === '__new__' ? 'block' : 'none';
+      }
+
+      listSelect.addEventListener('change', () => {
+        toggleNewListField();
+        if (listSelect.value === '__new__') newListInput.focus();
+      });
+
+      addBtn.addEventListener('click', openModal);
+      cancelBtn.addEventListener('click', closeModal);
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (overlay.classList.contains('open')) closeModal();
+          if (confirmOverlay.classList.contains('open')) resolveConfirm(false);
+        }
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        let targetList = listSelect.value;
+        nameError.classList.remove('show');
+        todoError.classList.remove('show');
+
+        if (targetList === '__new__') {
+          const name = newListInput.value.trim();
+          if (!name) { nameError.classList.add('show'); newListInput.focus(); return; }
+          if (!lists[name]) lists[name] = [];
+          targetList = name;
+        }
+
+        const items = todoInput.value
+          .split('\n')
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        if (items.length === 0) { todoError.classList.add('show'); todoInput.focus(); return; }
+
+        items.forEach(text => lists[targetList].push({ text, done: false }));
+        activeList = targetList;
+        saveState();
+
+        closeModal();
+        render();
+      });
+
+      function selectTab(name) {
+        activeList = name;
+        render();
+      }
+
+      function toggleDone(listName, index) {
+        const arr = lists[listName];
+        const item = arr[index];
+        item.done = !item.done;
+        if (item.done) {
+          // se marca como hecho: se manda al final de la lista
+          arr.splice(index, 1);
+          arr.push(item);
+        }
+        saveState();
+        render();
+      }
+
+      function deleteTodo(listName, index) {
+        const li = boardEl.querySelector(`li[data-index="${index}"]`);
+        const finish = () => {
+          lists[listName].splice(index, 1);
+          saveState();
+          render();
+        };
+        if (li) {
+          li.classList.add('removing');
+          setTimeout(finish, 320);
+        } else {
+          finish();
+        }
+      }
+
+      async function deleteList(name) {
+        const ok = await showConfirm(`Delete list "${name}" and all its items? This action cannot be undone.`);
+        if (!ok) return;
+        delete lists[name];
+        if (activeList === name) activeList = null;
+        saveState();
+        render();
+      }
+
+      function render() {
+        const names = Object.keys(lists);
+
+        // Tabs
+        if (names.length === 0) {
+          tabsEl.innerHTML = '';
+          boardEl.classList.add('no-tabs');
+        } else {
+          boardEl.classList.remove('no-tabs');
+          if (!activeList || !names.includes(activeList)) activeList = names[0];
+          tabsEl.innerHTML = names.map(n => `
+            <button class="tab ${n === activeList ? 'active' : ''}" data-name="${escapeAttr(n)}" type="button">
+              ${escapeHtml(n)}
+            </button>
+          `).join('');
+          tabsEl.querySelectorAll('.tab').forEach(btn => {
+            btn.addEventListener('click', () => selectTab(btn.dataset.name));
+          });
+        }
+
+        // Board
+        if (names.length === 0) {
+          boardEl.innerHTML = `
+            <div class="empty-state">
+              You don't have any list yet.<br>
+              Click <strong>Add</strong> to create the first one.
+            </div>`;
+          return;
+        }
+
+        const items = lists[activeList] || [];
+        const pending = items.filter(i => !i.done).length;
+
+        if (items.length === 0) {
+          boardEl.innerHTML = `
+            <div class="list-meta">
+              <span class="list-name-group">
+                <span>${escapeHtml(activeList)}</span>
+                <button class="delete-list-btn" type="button" aria-label="Delete List"> Delete List</button>
+              </span>
+              <span>0 Unresolved</span>
+            </div>
+            <div class="empty-state">This is an empty List.<br>Add your first item.</div>`;
+          boardEl.querySelector('.delete-list-btn').addEventListener('click', () => deleteList(activeList));
+          return;
+        }
+
+        boardEl.innerHTML = `
+          <div class="list-meta">
+            <span class="list-name-group">
+              <span>${escapeHtml(activeList)}</span>
+              <button class="delete-list-btn" type="button" aria-label="Delete List"> Delete List</button>
+            </span>
+            <span>${pending} Unresolved</span>
+          </div>
+          <ul class="todo-list">
+            ${items.map((item, i) => `
+              <li data-index="${i}" class="${item.done ? 'done' : ''}">
+                <button class="check ${item.done ? 'checked' : ''}" data-index="${i}" type="button" aria-label="Check as resolved">
+                  <svg viewBox="0 0 24 24"><polyline points="4,13 9,18 20,6"></polyline></svg>
+                </button>
+                <span class="todo-text">${escapeHtml(item.text)}</span>
+                <button class="delete-btn" data-index="${i}" type="button" aria-label="Delete Item">✕</button>
+              </li>
+            `).join('')}
+          </ul>`;
+
+        boardEl.querySelectorAll('.check').forEach(btn => {
+          btn.addEventListener('click', () => {
+            toggleDone(activeList, Number(btn.dataset.index));
+          });
+        });
+
+        boardEl.querySelectorAll('.delete-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            deleteTodo(activeList, Number(btn.dataset.index));
+          });
+        });
+
+        boardEl.querySelector('.delete-list-btn').addEventListener('click', () => deleteList(activeList));
+      }
+
+      function escapeHtml(str) {
+        const d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+      }
+      function escapeAttr(str) {
+        return String(str).replace(/"/g, '&quot;');
+      }
+
+      loadState();
+      render();
+    </script>
+
+  </body>
+</html>
